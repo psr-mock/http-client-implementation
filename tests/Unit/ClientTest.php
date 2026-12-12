@@ -12,8 +12,11 @@ use PsrMock\Psr18\Exceptions\ClientTotalRequestLimitSurpassed;
 it('can return a fallback response', function () {
     $client = new Client();
 
+    $uri = Mockery::mock(UriInterface::class);
+    $uri->shouldReceive('__toString')->andReturn('https://example.com');
+
     $request = Mockery::mock(RequestInterface::class);
-    $request->shouldReceive('getMethod')->andReturn('GET')->shouldReceive('getUri')->andReturn('https://example.com');
+    $request->shouldReceive('getMethod')->andReturn('GET')->shouldReceive('getUri')->andReturn($uri);
 
     $fallback = Mockery::mock(ResponseInterface::class);
     $fallback->shouldReceive('getStatusCode')->andReturn(200);
@@ -113,9 +116,12 @@ it('can queue and get responses', function () {
 it('throws an exception if no response is found', function () {
     $client = new Client();
 
+    $uri = Mockery::mock(UriInterface::class);
+    $uri->shouldReceive('__toString')->andReturn('https://example.com');
+
     $request = Mockery::mock(RequestInterface::class);
     $request->shouldReceive('getMethod')->andReturn('GET');
-    $request->shouldReceive('getUri')->andReturn('https://example.com');
+    $request->shouldReceive('getUri')->andReturn($uri);
 
     $client->sendRequest($request);
 })->throws(ClientQueueEmpty::class, ClientQueueEmpty::STRING_QUEUE_EMPTY);
@@ -197,8 +203,12 @@ it('can send a request and record the exchange', function () {
     $client = new Client();
 
     $response = Mockery::mock(ResponseInterface::class);
+
+    $uri = Mockery::mock(UriInterface::class);
+    $uri->shouldReceive('__toString')->andReturn('https://example');
+
     $request = Mockery::mock(RequestInterface::class);
-    $request->shouldReceive('getMethod')->andReturn('GET')->shouldReceive('getUri')->andReturn('https://example');
+    $request->shouldReceive('getMethod')->andReturn('GET')->shouldReceive('getUri')->andReturn($uri);
 
     $timeline = $client->getTimeline();
 

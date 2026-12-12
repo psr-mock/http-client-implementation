@@ -57,7 +57,7 @@ final class Client implements ClientContract
 
     public function addResponseByRequest(RequestInterface $request, ResponseInterface $response, ?int $limit = null): void
     {
-        $key = (string) $request->getMethod() . ' ' . (string) $request->getUri();
+        $key = "{$request->getMethod()} {$request->getUri()}";
 
         $this->responses[$key] = $response;
 
@@ -88,7 +88,7 @@ final class Client implements ClientContract
 
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
-        $key = (string) $request->getMethod() . ' ' . (string) $request->getUri();
+        $key = "{$request->getMethod()} {$request->getUri()}";
 
         if (null !== $this->requestLimit && $this->requestCount >= $this->requestLimit) {
             throw new ClientTotalRequestLimitSurpassed($this->requestLimit);

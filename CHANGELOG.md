@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+-   Support for `psr/http-message` 2.
+
 ## [1.0.0] - 2023-27-03
 
 ### Added
