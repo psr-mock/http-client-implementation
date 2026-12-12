@@ -8,7 +8,7 @@ This package is part of the [PSR Mock](https://github.com/psr-mock) suite of moc
 
 ## Requirements
 
--   PHP 8.1+
+-   PHP 8.2+
 -   Composer 2.0+
 
 ## Installation

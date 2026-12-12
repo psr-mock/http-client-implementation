@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 -   Support for `psr/http-message` 2.
 
+### Changed
+
+-   The minimum PHP version is 8.2.
+
 ## [1.0.0] - 2023-27-03
 
 ### Added
