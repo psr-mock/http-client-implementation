@@ -6,7 +6,9 @@ namespace PsrMock\Psr18\Exceptions;
 
 use Exception;
 use Psr\Http\Client\ClientExceptionInterface;
+
 use function is_string;
+use function sprintf;
 
 final class ClientRequestMissed extends Exception implements ClientExceptionInterface
 {

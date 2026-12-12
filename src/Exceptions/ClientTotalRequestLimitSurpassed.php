@@ -6,7 +6,9 @@ namespace PsrMock\Psr18\Exceptions;
 
 use Exception;
 use Psr\Http\Client\ClientExceptionInterface;
+
 use function is_int;
+use function sprintf;
 
 final class ClientTotalRequestLimitSurpassed extends Exception implements ClientExceptionInterface
 {

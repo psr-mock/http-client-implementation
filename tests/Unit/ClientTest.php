@@ -1,15 +1,12 @@
 <?php
 
-use Psr\Http\Message\RequestInterface;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\UriInterface;
-use PsrMock\Psr18\Client;
-use PsrMock\Psr18\Exceptions\ClientQueueEmpty;
-use PsrMock\Psr18\Exceptions\ClientRequestLimitSurpassed;
-use PsrMock\Psr18\Exceptions\ClientRequestMissed;
-use PsrMock\Psr18\Exceptions\ClientTotalRequestLimitSurpassed;
+declare(strict_types=1);
 
-it('can return a fallback response', function () {
+use Psr\Http\Message\{RequestInterface, ResponseInterface, UriInterface};
+use PsrMock\Psr18\Client;
+use PsrMock\Psr18\Exceptions\{ClientQueueEmpty, ClientRequestLimitSurpassed, ClientRequestMissed, ClientTotalRequestLimitSurpassed};
+
+it('can return a fallback response', function (): void {
     $client = new Client();
 
     $uri = Mockery::mock(UriInterface::class);
@@ -31,7 +28,7 @@ it('can return a fallback response', function () {
         ->toBe($fallback);
 });
 
-it('can return a fallback response after the response queue empties', function () {
+it('can return a fallback response after the response queue empties', function (): void {
     $client = new Client();
 
     $uri1 = Mockery::mock(UriInterface::class);
@@ -68,7 +65,7 @@ it('can return a fallback response after the response queue empties', function (
         ->toHaveCount(4);
 });
 
-it('can add and get responses', function () {
+it('can add and get responses', function (): void {
     $client = new Client();
 
     $response = Mockery::mock(ResponseInterface::class);
@@ -82,7 +79,7 @@ it('can add and get responses', function () {
         ->toBe($response);
 });
 
-it('can add and get responses using HTTP Request message', function () {
+it('can add and get responses using HTTP Request message', function (): void {
     $client = new Client();
 
     $uri = Mockery::mock(UriInterface::class);
@@ -97,7 +94,7 @@ it('can add and get responses using HTTP Request message', function () {
         ->toBe($response);
 });
 
-it('can queue and get responses', function () {
+it('can queue and get responses', function (): void {
     $client = new Client();
 
     $response1 = Mockery::mock(ResponseInterface::class);
@@ -113,7 +110,7 @@ it('can queue and get responses', function () {
         ->toHaveKey('GET https://elsewhere', $response2);
 });
 
-it('throws an exception if no response is found', function () {
+it('throws an exception if no response is found', function (): void {
     $client = new Client();
 
     $uri = Mockery::mock(UriInterface::class);
@@ -126,7 +123,7 @@ it('throws an exception if no response is found', function () {
     $client->sendRequest($request);
 })->throws(ClientQueueEmpty::class, ClientQueueEmpty::STRING_QUEUE_EMPTY);
 
-it('throws an exception if request count exceeds setRequestLimit()', function () {
+it('throws an exception if request count exceeds setRequestLimit()', function (): void {
     $fallback = Mockery::mock(ResponseInterface::class);
 
     $client = new Client();
@@ -148,9 +145,9 @@ it('throws an exception if request count exceeds setRequestLimit()', function ()
     $request2->shouldReceive('getUri')->andReturn($uri2);
 
     $client->sendRequests([$request1, $request2]);
-})->throws(ClientTotalRequestLimitSurpassed::class, sprintf(ClientTotalRequestLimitSurpassed::STRING_REACHED_WITH_LIMIT, 1, 'GET https://example'));
+})->throws(ClientTotalRequestLimitSurpassed::class, \sprintf(ClientTotalRequestLimitSurpassed::STRING_REACHED_WITH_LIMIT, 1, 'GET https://example'));
 
-it('throws an exception if request count exceeds limit set with addResponse()', function () {
+it('throws an exception if request count exceeds limit set with addResponse()', function (): void {
     $client = new Client();
 
     $client->addResponse('GET', 'https://example', Mockery::mock(ResponseInterface::class), 1);
@@ -163,11 +160,11 @@ it('throws an exception if request count exceeds limit set with addResponse()', 
 
     $client->sendRequests([
         $request,
-        $request
+        $request,
     ]);
-})->throws(ClientRequestLimitSurpassed::class, sprintf(ClientRequestLimitSurpassed::STRING_REQUEST_URI_WITH_LIMIT, 1, 'GET https://example'));
+})->throws(ClientRequestLimitSurpassed::class, \sprintf(ClientRequestLimitSurpassed::STRING_REQUEST_URI_WITH_LIMIT, 1, 'GET https://example'));
 
-it('throws an exception if request count exceeds limit set with addResponseByRequest()', function () {
+it('throws an exception if request count exceeds limit set with addResponseByRequest()', function (): void {
     $client = new Client();
 
     $requestUri = Mockery::mock(UriInterface::class);
@@ -180,11 +177,11 @@ it('throws an exception if request count exceeds limit set with addResponseByReq
 
     $client->sendRequests([
         $request,
-        $request
+        $request,
     ]);
-})->throws(ClientRequestLimitSurpassed::class, sprintf(ClientRequestLimitSurpassed::STRING_REQUEST_URI_WITH_LIMIT, 1, 'GET https://example'));
+})->throws(ClientRequestLimitSurpassed::class, \sprintf(ClientRequestLimitSurpassed::STRING_REQUEST_URI_WITH_LIMIT, 1, 'GET https://example'));
 
-it('throws an exception if there are no matches and no fallbacks or wildcards configured', function () {
+it('throws an exception if there are no matches and no fallbacks or wildcards configured', function (): void {
     $client = new Client();
 
     $requestUri = Mockery::mock(UriInterface::class);
@@ -197,9 +194,9 @@ it('throws an exception if there are no matches and no fallbacks or wildcards co
     $client->addResponse('POST', 'https://example', Mockery::mock(ResponseInterface::class));
 
     $client->sendRequest($request);
-})->throws(ClientRequestMissed::class, sprintf(ClientRequestMissed::STRING_QUEUE_MISSED_EMPTY_FOR_URI, 'GET https://example'));
+})->throws(ClientRequestMissed::class, \sprintf(ClientRequestMissed::STRING_QUEUE_MISSED_EMPTY_FOR_URI, 'GET https://example'));
 
-it('can send a request and record the exchange', function () {
+it('can send a request and record the exchange', function (): void {
     $client = new Client();
 
     $response = Mockery::mock(ResponseInterface::class);
@@ -235,7 +232,7 @@ it('can send a request and record the exchange', function () {
         ->toHaveKey('count', 1);
 });
 
-it('will queue and return wildcard responses', function () {
+it('will queue and return wildcard responses', function (): void {
     $client = new Client();
 
     $uri1 = Mockery::mock(UriInterface::class);

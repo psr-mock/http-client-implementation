@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrMock\Psr18\Contracts;
 
+use Override;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\{RequestInterface, ResponseInterface, UriInterface};
 
@@ -62,6 +63,7 @@ interface ClientContract extends ClientInterface
      *
      * @param RequestInterface $request The request to send.
      */
+    #[Override]
     public function sendRequest(RequestInterface $request): ResponseInterface;
 
     /**

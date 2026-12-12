@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace PsrMock\Psr18;
 
+use Override;
 use Psr\Http\Message\{RequestInterface, ResponseInterface, UriInterface};
 use PsrMock\Psr18\Contracts\ClientContract;
 use PsrMock\Psr18\Exceptions\{ClientQueueEmpty, ClientRequestLimitSurpassed, ClientRequestMissed, ClientTotalRequestLimitSurpassed};
+
+use function is_int;
 
 final class Client implements ClientContract
 {
@@ -23,14 +26,13 @@ final class Client implements ClientContract
     /**
      * @var array<string,int>
      */
-    private array $limits     = [];
+    private array $limits = [];
+
     private int $requestCount = 0;
 
     /**
      * @param array<string,ResponseInterface> $responses
      * @param array<int,ResponseInterface>    $wildcardResponses
-     * @param null|ResponseInterface          $fallbackResponse
-     * @param null|int                        $requestLimit
      */
     public function __construct(
         private array $responses = [],
@@ -40,6 +42,7 @@ final class Client implements ClientContract
     ) {
     }
 
+    #[Override]
     public function addResponse(string $method, UriInterface | string $url, ResponseInterface $response, ?int $limit = null): void
     {
         if ($url instanceof UriInterface) {
@@ -55,6 +58,7 @@ final class Client implements ClientContract
         }
     }
 
+    #[Override]
     public function addResponseByRequest(RequestInterface $request, ResponseInterface $response, ?int $limit = null): void
     {
         $key = "{$request->getMethod()} {$request->getUri()}";
@@ -66,26 +70,31 @@ final class Client implements ClientContract
         }
     }
 
+    #[Override]
     public function addResponseWildcard(ResponseInterface $response): void
     {
         $this->wildcardResponses[] = $response;
     }
 
+    #[Override]
     public function getResponses(): array
     {
         return $this->responses;
     }
 
+    #[Override]
     public function getTimeline(): array
     {
         return $this->history;
     }
 
+    #[Override]
     public function getWildcardResponses(): array
     {
         return $this->wildcardResponses;
     }
 
+    #[Override]
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
         $key = "{$request->getMethod()} {$request->getUri()}";
@@ -102,7 +111,7 @@ final class Client implements ClientContract
             if ($response instanceof ResponseInterface) {
                 $this->counter[$key] ??= 0;
                 $this->counter[$key] = (int) $this->counter[$key] + 1;
-                $this->history[]     = ['request' => $request, 'response' => $response, 'count' => $this->counter[$key], 'when' => time()];
+                $this->history[] = ['request' => $request, 'response' => $response, 'count' => $this->counter[$key], 'when' => time()];
 
                 return $response;
             }
@@ -114,18 +123,20 @@ final class Client implements ClientContract
             if ($response instanceof ResponseInterface) {
                 $this->counter[$key] ??= 0;
 
-                if (isset($this->limits[$key]) && $this->counter[$key] >= $this->limits[$key]) {
-                    throw new ClientRequestLimitSurpassed($key, $this->limits[$key]);
+                $limit = $this->limits[$key] ?? null;
+
+                if (is_int($limit) && $this->counter[$key] >= $limit) {
+                    throw new ClientRequestLimitSurpassed($key, $limit);
                 }
 
                 $this->counter[$key] = (int) $this->counter[$key] + 1;
-                $this->history[]     = ['request' => $request, 'response' => $response, 'count' => $this->counter[$key], 'when' => time()];
+                $this->history[] = ['request' => $request, 'response' => $response, 'count' => $this->counter[$key], 'when' => time()];
 
                 return $response;
             }
         }
 
-        if (isset($this->fallbackResponse)) {
+        if ($this->fallbackResponse instanceof ResponseInterface) {
             return $this->fallbackResponse;
         }
 
@@ -136,22 +147,19 @@ final class Client implements ClientContract
         throw new ClientRequestMissed($key);
     }
 
+    #[Override]
     public function sendRequests(array $requests): array
     {
-        $responses = [];
-
-        foreach ($requests as $request) {
-            $responses[] = $this->sendRequest($request);
-        }
-
-        return $responses;
+        return array_values(array_map($this->sendRequest(...), $requests));
     }
 
+    #[Override]
     public function setFallbackResponse(ResponseInterface $response): void
     {
         $this->fallbackResponse = $response;
     }
 
+    #[Override]
     public function setRequestLimit(?int $limit = null): void
     {
         $this->requestLimit = $limit;
