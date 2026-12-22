@@ -6,13 +6,24 @@ namespace PsrMock\Psr18;
 
 use Override;
 use Psr\Http\Message\{RequestInterface, ResponseInterface, UriInterface};
+use PsrComponents\Http\Message\Uri;
 use PsrMock\Psr18\Contracts\ClientContract;
 use PsrMock\Psr18\Exceptions\{ClientQueueEmpty, ClientRequestLimitSurpassed, ClientRequestMissed, ClientTotalRequestLimitSurpassed};
 
+use Throwable;
+
 use function is_int;
+use function is_string;
+use function strpos;
+use function substr;
 
 final class Client implements ClientContract
 {
+    /**
+     * @var array<string,string>
+     */
+    private array $aliases = [];
+
     /**
      * @var array<string,int>
      */
@@ -52,6 +63,7 @@ final class Client implements ClientContract
         $key = strtoupper($method) . ' ' . $url;
 
         $this->responses[$key] = $response;
+        $this->aliases[self::normalise($key)] = $key;
 
         if (null !== $limit) {
             $this->limits[$key] = $limit;
@@ -64,6 +76,7 @@ final class Client implements ClientContract
         $key = "{$request->getMethod()} {$request->getUri()}";
 
         $this->responses[$key] = $response;
+        $this->aliases[self::normalise($key)] = $key;
 
         if (null !== $limit) {
             $this->limits[$key] = $limit;
@@ -117,6 +130,12 @@ final class Client implements ClientContract
             }
         }
 
+        $alias = $this->aliases[self::normalise($key)] ?? null;
+
+        if (! isset($this->responses[$key]) && is_string($alias)) {
+            $key = $alias;
+        }
+
         if (isset($this->responses[$key])) {
             $response = $this->responses[$key];
 
@@ -163,5 +182,23 @@ final class Client implements ClientContract
     public function setRequestLimit(?int $limit = null): void
     {
         $this->requestLimit = $limit;
+    }
+
+    private static function normalise(string $key): string
+    {
+        $separator = strpos($key, ' ');
+
+        if (false === $separator) {
+            return $key;
+        }
+
+        $url = substr($key, $separator + 1);
+
+        try {
+            $url = (string) new Uri($url);
+        } catch (Throwable) {
+        }
+
+        return substr($key, 0, $separator) . ' ' . $url;
     }
 }

@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 -   The minimum PHP version is 8.5 and the oldest supported `psr/http-message` release is 2.0. Composer keeps projects on older PHP versions on 1.1.
 -   The package requires [psr-components/http-client](https://github.com/psr-components/http-client), so its `Testing\FakeClient` is available for migration.
+-   A response added for a URL also matches requests whose URI spells that URL in normalised form, such as percent-encoded brackets in the query or a default port left out, as psr-mock/http-message-implementation 1.2 and other PSR-7 libraries produce. An exact match still wins.
 
 ### Deprecated
 
