@@ -6,9 +6,18 @@ This library is primarily intended for use in libraries like SDKs that consume P
 
 This package is part of the [PSR Mock](https://github.com/psr-mock) suite of mocking libraries.
 
+> [!NOTE]
+> PSR Mock is being replaced by [psr-components](https://github.com/psr-components/psr-components). `PsrMock\Psr18\Client` is deprecated and keeps working unchanged for existing test suites. For new tests, use `PsrComponents\Http\Client\Testing\FakeClient`, which this package already installs:
+>
+> ```php
+> $client = new PsrComponents\Http\Client\Testing\FakeClient();
+> $client->respond('GET https://api.example.com/users/*', $response);
+> $client->assertSent('GET https://api.example.com/users/42', times: 1);
+> ```
+
 ## Requirements
 
--   PHP 8.2+
+-   PHP 8.5+
 -   Composer 2.0+
 
 ## Installation

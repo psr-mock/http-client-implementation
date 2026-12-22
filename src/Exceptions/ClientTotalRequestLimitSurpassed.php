@@ -12,15 +12,9 @@ use function sprintf;
 
 final class ClientTotalRequestLimitSurpassed extends Exception implements ClientExceptionInterface
 {
-    /**
-     * @var string
-     */
-    public const STRING_REACHED = 'The request limit was surpassed';
+    public const string STRING_REACHED = 'The request limit was surpassed';
 
-    /**
-     * @var string
-     */
-    public const STRING_REACHED_WITH_LIMIT = 'The request limit of %d was surpassed';
+    public const string STRING_REACHED_WITH_LIMIT = 'The request limit of %d was surpassed';
 
     public function __construct(
         ?int $limit = null,
