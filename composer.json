@@ -19,9 +19,11 @@
     ],
     "homepage": "https://github.com/psr-mock/http-client-implementation",
     "require": {
-        "php": "^8.2",
+        "php": "^8.5",
+        "psr-components/http-client": "^0.11 || ^1.0",
+        "psr-components/http-message": "^0.11 || ^1.0",
         "psr/http-client": "^1.0",
-        "psr/http-message": "^1.0 || ^2.0"
+        "psr/http-message": "^2.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
