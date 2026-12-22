@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   The minimum PHP version is 8.5 and the oldest supported `psr/http-message` release is 2.0. Composer keeps projects on older PHP versions on 1.1.
+-   The package requires [psr-components/http-client](https://github.com/psr-components/http-client), so its `Testing\FakeClient` is available for migration.
+
+### Deprecated
+
+-   `Client` is deprecated in favour of `PsrComponents\Http\Client\Testing\FakeClient`. Its behaviour is unchanged: it still accepts requests that stub only `getMethod()` and `getUri()`, which `FakeClient` rejects because it validates every request.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added

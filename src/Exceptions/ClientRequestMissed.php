@@ -12,15 +12,9 @@ use function sprintf;
 
 final class ClientRequestMissed extends Exception implements ClientExceptionInterface
 {
-    /**
-     * @var string
-     */
-    public const STRING_QUEUE_MISSED = 'There were no queued matching responses for the request';
+    public const string STRING_QUEUE_MISSED = 'There were no queued matching responses for the request';
 
-    /**
-     * @var string
-     */
-    public const STRING_QUEUE_MISSED_EMPTY_FOR_URI = 'There were no queued matching responses for the request: %s';
+    public const string STRING_QUEUE_MISSED_EMPTY_FOR_URI = 'There were no queued matching responses for the request: %s';
 
     public function __construct(
         ?string $requestMethodAndUri = null,
